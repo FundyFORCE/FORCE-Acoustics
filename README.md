@@ -22,7 +22,7 @@ All times are UTC. The ADCP is placed in time by the controller's clock, not its
 2. Run it. The program is not code-signed, so Windows may say it *protected your PC*: choose **More info**, then **Run anyway**.
 3. Tick the viewers you want and choose **Install**.
 
-Setup installs for your user account only, with no administrator rights, into `%LOCALAPPDATA%\Programs\AcousticAnalysis`. It adds **FORCE Acoustics** to the Start menu.
+Setup installs for your user account only, with no administrator rights, into `%LOCALAPPDATA%\Programs\AcousticAnalysis`. It adds **FORCE Acoustics** to the Start menu, and makes session files (`.aasession`) open in FORCE Acoustics with a double click.
 
 - **Updates:** the loading window tells you when a new release is out and installs it for you. From a terminal: `acoustic_analysis update`.
 - **Adding or removing viewers:** use **Manage modules...** in the loading window.
@@ -36,16 +36,18 @@ Start **FORCE Acoustics** from the Start menu, or run `acoustic_analysis` with n
 
 ![The loading window](docs/images/loading.png)
 
-1. Under **Recording**, choose **Segment** for EK80, ADCP and Gemini data, or **BioSonics DTZ** for a folder of DTZ `.rtpx` files.
-2. For a segment, tick the viewers to open under **Data to load**: EK80, ADCP, Gemini and Gemini 3D.
-3. Leave **Link the windows to one playback clock** ticked to have the viewers play together.
-4. Choose where the data is:
-   - **Load from this computer**: browse to the folder and choose it.
-   - **Load over SFTP** or **Load over SSH**: see [Data on another computer](#data-on-another-computer).
+1. Under **Data to load**, tick each kind of data to open: EK80, ADCP, Gemini, Gemini 3D or DTZ, one or several. **Segment** ticks the first four together, the data of segment folders.
+2. Leave **Link the windows to one playback clock** ticked to have the viewers play together.
+3. Under **Where the data is**, choose:
+   - **This computer**: browse to the folders or files and choose them.
+   - **SFTP server** or **SSH server**: see [Data on another computer](#data-on-another-computer).
 
 The viewers open, one window each, and the loading window closes. Every viewer's **File > Load** menu opens more data the same way, in new windows.
 
-A *segment folder* holds the files of one stretch of a recording: the ADCP `.csv` files, a Gemini `.glf` and an EK80 `.raw`. The [`segment`](#segment-cut-a-run-into-segments) command makes them from a whole run. For the DTZ viewer, choose the folder that holds the `.rtpx` files.
+**Several segments or files at once.** In the folder browser, click an entry to select it. **Ctrl**+click adds or removes an entry, and **Shift**+click selects a range. Double-click a folder to go into it. **Open selected (N)** opens one set of windows that shows all of them on one time axis. The windows open straight away and read the data in the background, showing their progress and the time left. Data on another computer is downloaded first, with one progress bar for everything selected.
+
+
+A *segment folder* holds the files of one stretch of a recording: the ADCP `.csv` files, a Gemini `.glf` and an EK80 `.raw`. The [`segment`](#segment-cut-a-run-into-segments) command makes them from a whole run. For the DTZ viewer, choose the folder that holds the `.rtpx` files. To open DTZ data with segment data, select both folders: each window shows the data of its own kind, and a window with no data of its kind in the folders chosen is not opened.
 
 ### Data on another computer
 
@@ -133,13 +135,26 @@ Each window has one menu bar. Its menus open over the data and close again when 
 | **Measure**, **Annotate** | Open the [Measure](#measuring) and [Annotate](#annotating) windows |
 | **Help** | Mouse and keyboard reminders |
 
-At the right end of the bar are **Play/Pause**, the clock time and the ping slider with `<` and `>`. The Gemini viewers have a ping slider for each sonar in their **Sonars** menu instead.
+At the right end of the bar are **⏴** (back one ping), **Play/Pause**, **⏵** (forward one ping), the clock time and the ping slider with `<` and `>`. The Gemini viewers have a ping slider for each sonar in their **Sonars** menu instead.
+
+### Panels and focus
+
+Each set of data is shown in its own framed panel: a header with its colour, its name and the ping on show with its date and time, the data, and a line of details under it. In the EK80, ADCP, Gemini and DTZ viewers, the **Show:** bar under the menus lists the panels:
+
+| Viewer | Panels |
+|---|---|
+| EK80 | each channel, and the ping plot |
+| ADCP | each beam, and the profile plot |
+| Gemini | each sonar |
+| DTZ | the echogram, the tilt plot and the ping plot |
+
+Choose a panel there, or click **⛶** on its header, to show it on its own across the whole window. Choose another to switch straight to it. **All**, the lit button again or **🗗** on the header shows every panel again. Keys: **1** to **9** show that panel, **[** and **]** the previous and next, **0** or **Esc** all of them (not while annotating or measuring). The timeline stays at the bottom, with the panel on show drawn more strongly. A saved session remembers the panel on show.
 
 ### Playback and linked windows
 
 Playback runs in data time. **Speed** (in the **Playback** menu) is seconds of data per second of real time, from 0.01 to 20. The default of 0.1 shows a tenth of a second of data each second. Each plot shows its most recent ping at or before the clock time. Choosing a ping anywhere moves the clock there, and the time axes scroll to keep up while playing.
 
-Viewers opened together with **Link the windows to one playback clock** share one clock. Play, pause, a chosen ping or a change of speed in one window shows in all of them, so you see what every instrument recorded at the same moment. Link only data from the same period: the clock runs through any time between the recordings.
+Viewers opened together with **Link the windows to one playback clock** share one clock. Play, pause, a chosen ping, a step back or forward or a change of speed in one window shows in all of them, so you see what every instrument recorded at the same moment. Link only data from the same period: the clock runs through any time between the recordings.
 
 ### What the echograms show
 
@@ -162,13 +177,68 @@ The window shows the figure's size and position. A line gets its length, directi
   - Drag to turn the view. **Ctrl** and the wheel zoom, and a double-click resets it.
   - Below the 3D view are a histogram and the mean along each axis.
 
-While the Measure window is open, drawing measures instead of panning. Untick **Measure** to use the plots as usual. Only the last figure is kept, and measurements are not saved. A Gemini figure is measured again on every ping, so its numbers follow the data while playing.
+While the Measure window is open, drawing measures instead of panning. Untick **Measure** to use the plots as usual. Only the last figure is kept. A saved session keeps it, along with the analysis being set up. A Gemini figure is measured again on every ping, so its numbers follow the data while playing.
+
+### Customising and exporting a plot
+
+Every plot in the Measure window has an **Edit / export...** button: the profile, the 3D view as a heat map, the histogram and the two mean plots. The results of an analysis have one too. Each button opens the plot in a window of its own, with a preview drawn at the size it will be saved. In that window you can change:
+
+- the title, the axis labels and the font sizes;
+- the size in pixels and the scale;
+- the background, axis and grid colours, and whether there is a grid or a legend;
+- the axis limits, a log y axis and whether range runs down;
+- the colour, width, dash and markers of each line;
+- the colour map and limits of a heat map.
+
+**Save as PNG / JPEG...** writes exactly what the preview shows. The preview is redrawn, and the file written, in the background, so the window never stalls.
+
+### Analysing the whole dataset
+
+**Analyse the whole dataset...** in the Measure window turns the figure into an analysis of every ping, not just the ones on show. The analysis is made of:
+
+- **Region:**
+  - on an echogram, the range band the figure covers;
+  - on a Gemini plan view, the figure itself, in metres;
+  - on an ADCP panel, the range band of that panel's field and beam.
+
+  The limits can be typed in.
+- **Per ping:** mean, mean power (dB), median, lowest, highest, standard deviation, a percentile, the count or fraction above a threshold, or the range of the highest value.
+- **Then**, in any order:
+  - a moving average over N pings or T seconds;
+  - resampling to a fixed interval;
+  - the difference from the first value;
+  - a z-score;
+  - a threshold that turns the series into events, each with a start, an end and a duration.
+
+**Run on** the loaded data, or another folder on this computer. The analysis runs as a separate program (`acoustic_analysis analyze`, see [Command line](#command-line)), which reads the files in parallel and one at a time, so a dataset larger than memory is fine. The status bar at the bottom of the window shows its progress and the time left, with a Cancel button.
+
+The result shows as:
+- a time series;
+- a summary (n, mean, standard deviation, lowest, highest, percentiles);
+- a histogram.
+
+The result can be exported as CSV or sent to the plot editor. Specifications can be saved and loaded as JSON, to run the same analysis on another day's data.
+
+## Sessions
+
+**File > Save session...** in any viewer asks for a name and a folder, and saves the session as one file, `<name>.aasession`. It holds:
+- which windows are open on which data;
+- whether they are linked, and the time on the shared clock;
+- the state of each window: the ping, colour levels, view settings, measure figure and analysis, the panel on show;
+- where each window was on the screen and its size;
+- where the data came from: its folder on this computer, or the server, user and path it was downloaded from.
+
+Annotations are saved with the data they belong to, in the segment folder that was opened (`<segment>/annotations/<source>.csv`); the session records which files they are. Data on this computer is not copied anywhere else. For data downloaded from another computer, whose local copy may be cleared, the annotation files are also copied next to the session file, into `<name>.annotations`. When the session is opened, they are put back beside the data where it has none (data downloaded again, or a cleared download cache), or where the session's copy is newer. A file that is replaced is kept as `<file>.bak`. Annotations made since the save are kept.
+
+All the windows linked to it save themselves into the same file. The data itself is not copied or moved, so a session file is small and can be kept or shared anywhere.
+
+**File > Open session...** or **Open session...** in the loading window lists the `.aasession` files of a folder; pick one and press **Open**, or double-click it. Double-clicking a session file in File Explorer, or `acoustic_analysis session open <FILE>`, does the same: it opens the same windows on the same data, each as it was and where it was. Data on this computer is read from where it is. Data that came from another computer is loaded again: for each server, a sign-in form opens with the server, port, user and key file filled in, and asks for the password. **Use the copy here** skips signing in when the earlier download is still in the cache, and **Skip** opens the session without that server's data. `session info <FILE>` lists what a session holds and where its data is now.
 
 ## Annotating
 
 ![Annotating a target in the Gemini viewer](docs/images/annotate.png)
 
-Press **Annotate** in the EK80 or DTZ viewer, or **Gemini 852 annotate** (one button per sonar) in the Gemini viewer, and tick **Annotate** in its window. Then draw round something and name what it is.
+Press **Annotate** in the EK80, ADCP or DTZ viewer, or **Gemini 852 annotate** (one button per sonar) in the Gemini viewer, and tick **Annotate** in its window. Then draw round something and name what it is. In the ADCP viewer a shape belongs to the panel it is drawn on: beam 1 keeps its shapes whether velocity, amplitude or correlation is shown, while the X, Y, Z and East, North, Up panels have their own.
 
 | Tool | How to draw |
 |---|---|
@@ -179,9 +249,11 @@ Press **Annotate** in the EK80 or DTZ viewer, or **Gemini 852 annotate** (one bu
 | Range band | (Gemini) Drag between two ranges. The band covers every bearing. |
 | Bearing wedge | (Gemini) Drag between two bearings. The wedge runs out from the sonar. |
 
-- **Features:** type a name and press **Enter**, or click one of the names you have used before. A shape can have several features.
+- **Features:** type a name and press **Enter**, or click one of the names you have used before. A shape can have several features. The next shape you draw with the same tool gets the same features. Choosing a different tool starts afresh, with none.
+- **Changing an annotation:** the **Annotations** list in the window shows every annotation of the EK80, ADCP or DTZ viewer, or, for a Gemini sonar, those of the ping on show, each with its ping, date and time, shape, features and notes. Type in **find** to narrow it down. Click an annotation to select it and go to its ping, then change its features and notes, or press **Delete shape**. **Edit** also turns on **Annotate** with **Select**, so you can move or reshape the outline. **Delete** in the list removes it straight away. Without annotating, clicking a shape on the data selects it and opens the window.
 - **Finding annotations:** annotated pings get a yellow star on the timeline. **prev annotated** and **next annotated** jump between them. **Undo** or **Ctrl+Z** steps back.
-- **Saving:** every change is saved at once, to `annotations/gemini.csv`, `ek80.csv` or `dtz.csv` in the data folder. Each row holds the shape, its features, the time of its ping or pings, and when it was made. The time is kept, so annotations still match after the data is segmented again.
+- **Annotation files:** after you choose the data, the Load dialog asks where the annotations go. **Create new annotation files** takes a name and makes one file per instrument, the name with the instrument added: `<name>_gemini.csv`, `<name>_ek80.csv`, `<name>_adcp.csv`, `<name>_dtz.csv`. They go in the `annotations` folder of the first segment opened, or a folder you choose. **Use existing annotation files** lists the sets already beside the data, or **Browse for a file...** picks any file of a set. The files are created as soon as you choose, and every window opened together, linked or not, uses the same set. Files from before sets had names (`annotations/gemini.csv`) still open as the set with no name.
+- **Saving:** every change is saved at once, to the window's file of the set. **Save session** records the files, and each window opens with the same file again; for data downloaded from another computer, whose folder is in the download cache, it also keeps a copy of them with the session (see [Sessions](#sessions)). Each row holds the shape, its features, the time of its ping or pings, and when it was made. The time is kept, so annotations still match after the data is segmented again.
 
 ## Command line
 
@@ -192,7 +264,9 @@ acoustic_analysis                                    the loading window
 acoustic_analysis summary <DATA_DIR>                 what a recording run holds
 acoustic_analysis segment <DATA_DIR> <OUT_DIR>       cut a run into segments
 acoustic_analysis logs <DATA_DIR>                    summarise the acquisition logs
-acoustic_analysis plot <SEGMENT_DIR> --all           open the viewers on a segment
+acoustic_analysis plot <SEGMENT_DIR>... --all        open the viewers on one or more segments
+acoustic_analysis analyze --spec SPEC.json <PATH>... run an analysis over every file
+acoustic_analysis session open | info <FILE>        open or describe a saved session (.aasession)
 acoustic_analysis modules list | install | update | remove
 acoustic_analysis update                             install the latest release
 ```
@@ -238,13 +312,41 @@ acoustic_analysis plot "D:\DTZ\deployment 1" --dtz
 | Option | Effect |
 |---|---|
 | `--ek80`, `--adcp`, `--gemini`, `--gemini-3d`, `--dtz` | Open that viewer. |
-| `--all` | Open the EK80, ADCP, Gemini and Gemini 3D viewers. Use `--windows ek80,adcp` to open only some of them. |
+| `--all` | Open the EK80, ADCP, Gemini and Gemini 3D viewers. Use `--windows ek80,adcp` to open only some of them; `--windows` can also name `dtz` (give its `.rtpx` folder as well). |
 | `--link` | Link the windows opened by `--all` to one clock. |
 | `--link-file FILE` | Join the clock in `FILE`, which links windows opened one at a time. |
+| `--annotations FILE` | Keep the annotations in the set of `FILE`, each window in the file of its instrument (`<name>_ek80.csv`, ...). Give any file of the set, or `<folder>/<name>` for new files, which are created. Without it, `<data>/annotations/<instrument>.csv`. |
 | `--segment N` | Use `seg_NNNN` inside the given folder. |
 | `--index N` | The ping to start at, counted from 0. |
 | `--timestamp`, `--timestamp-diff` | Plot every record's time, or the gaps between pings, for checking the timing of the instruments. `--out FILE.svg` saves the plot instead of opening it. |
 | `--foreground` | Keep the window attached to the terminal and print its messages there. |
+
+### `analyze`: an analysis over any amount of data
+
+`analyze` runs an analysis specification over every file of the paths it is given. These are the same specifications that **Save spec...** writes in the Analysis window. The paths can be segment folders, a folder of segments, or data files. Files are read in parallel and one ping at a time, so memory use does not grow with the data. For example, the mean power between 5 and 15 m on the EK80, smoothed over 5 pings:
+
+```
+{"name": "EK80 5-15 m", "instrument": "ek80",
+ "region": {"kind": "range_band", "min": 5, "max": 15},
+ "reducer": "mean_power_db", "post": [{"moving_average_pings": 5}]}
+```
+
+```
+acoustic_analysis analyze --spec band.json --out band.csv --summary band.json.summary D:\run\segmented
+```
+
+- **Instruments:** `ek80`, `adcp`, `gemini` or `dtz`.
+- **Regions:** `range_band`, `box`, `ellipse` or `polygon`.
+- **`channel`:**
+  - for EK80, the channel id (the first channel when it is left out);
+  - for ADCP, `<field>/<panel>`, for example `velocity/beam 1`.
+
+The CSV has one row per ping (`utc_iso,unix_ms,value`). `--summary` writes the statistics and any threshold events as JSON.
+
+**Data on another computer:**
+- `--remote sftp://USER@HOST:PORT/PATH` streams the files here a few at a time (`--prefetch N`, 4 by default). Each one is deleted as soon as it has been analysed, so only the result stays.
+- `--remote ssh://USER@HOST:PORT/PATH` runs the analysis on that computer, when `acoustic_analysis` is installed there (`--remote-exe PATH` if it is not on the PATH). Only the progress and the result cross the network.
+- The password is asked for on the terminal. It is never taken from the command line.
 
 ### `summary` and `logs`
 
