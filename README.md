@@ -41,6 +41,9 @@ Start **FORCE Acoustics** from the Start menu, or run `acoustic_analysis` with n
 3. Under **Where the data is**, choose:
    - **This computer**: browse to the folders or files and choose them.
    - **SFTP server** or **SSH server**: see [Data on another computer](#data-on-another-computer).
+4. Once the data is chosen, choose the **annotation files** the windows keep their annotations in: new ones, under a name you give, or a set already beside the data. See [Annotating](#annotating).
+
+![Choosing the annotation files](docs/images/load-annotations.png)
 
 The viewers open, one window each, and the loading window closes. Every viewer's **File > Load** menu opens more data the same way, in new windows.
 
@@ -106,7 +109,7 @@ The viewer shows one image per sonar, side by side.
 - **View** menu: choose **Sector**, the fan seen from above, or **Raw grid**, with beams as rows and range bins as columns. Set the **white level** of each sonar.
 - **Sonars** menu: each sonar has its own ping slider. Its **plays** box chooses whether it follows the clock.
 - **Hover** over an image to read the range, bearing, beam and intensity under the pointer.
-- **Ping times:** the timeline marks every ping of every sonar. Click a marker to show that ping.
+- **Ping times:** the timeline marks every ping of every sonar. Click a marker to show that ping. Scroll over it to zoom in time and drag to move along; double-click shows the whole recording again.
 
 ### Gemini 3D
 
@@ -149,6 +152,8 @@ Each set of data is shown in its own framed panel: a header with its colour, its
 | DTZ | the echogram, the tilt plot and the ping plot |
 
 Choose a panel there, or click **⛶** on its header, to show it on its own across the whole window. Choose another to switch straight to it. **All**, the lit button again or **🗗** on the header shows every panel again. Keys: **1** to **9** show that panel, **[** and **]** the previous and next, **0** or **Esc** all of them (not while annotating or measuring). The timeline stays at the bottom, with the panel on show drawn more strongly. A saved session remembers the panel on show.
+
+![One panel shown on its own: the 38 kHz echogram of the EK80 viewer](docs/images/focus.png)
 
 ### Playback and linked windows
 
@@ -228,7 +233,7 @@ The result can be exported as CSV or sent to the plot editor. Specifications can
 - where each window was on the screen and its size;
 - where the data came from: its folder on this computer, or the server, user and path it was downloaded from.
 
-Annotations are saved with the data they belong to, in the segment folder that was opened (`<segment>/annotations/<source>.csv`); the session records which files they are. Data on this computer is not copied anywhere else. For data downloaded from another computer, whose local copy may be cleared, the annotation files are also copied next to the session file, into `<name>.annotations`. When the session is opened, they are put back beside the data where it has none (data downloaded again, or a cleared download cache), or where the session's copy is newer. A file that is replaced is kept as `<file>.bak`. Annotations made since the save are kept.
+Annotations are saved in the annotation files chosen when the data was opened, usually in the `annotations` folder of the segment opened first; the session records which file each window uses, and each window opens with it again. Data on this computer is not copied anywhere else. For data downloaded from another computer, whose local copy may be cleared, the annotation files are also copied next to the session file, into `<name>.annotations`. When the session is opened, they are put back beside the data where it has none (data downloaded again, or a cleared download cache), or where the session's copy is newer. A file that is replaced is kept as `<file>.bak`. Annotations made since the save are kept.
 
 All the windows linked to it save themselves into the same file. The data itself is not copied or moved, so a session file is small and can be kept or shared anywhere.
 
@@ -236,7 +241,7 @@ All the windows linked to it save themselves into the same file. The data itself
 
 ## Annotating
 
-![Annotating a target in the Gemini viewer](docs/images/annotate.png)
+![The Gemini 852 annotate window, with its annotation file list open](docs/images/annotate.png)
 
 Press **Annotate** in the EK80, ADCP or DTZ viewer, or **Gemini 852 annotate** (one button per sonar) in the Gemini viewer, and tick **Annotate** in its window. Then draw round something and name what it is. In the ADCP viewer a shape belongs to the panel it is drawn on: beam 1 keeps its shapes whether velocity, amplitude or correlation is shown, while the X, Y, Z and East, North, Up panels have their own.
 
